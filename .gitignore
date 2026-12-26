@@ -1,0 +1,38 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Build outputs
+backend/dist/
+frontend/dist/
+*.tsbuildinfo
+
+# Docker persistent data
+prowlarr/config/*
+!prowlarr/config/.gitkeep
+bitmagnet/config/*
+!bitmagnet/config/.gitkeep
+bitmagnet/data/*
+!bitmagnet/data/.gitkeep
+postgres/data/*
+!postgres/data/.gitkeep
+certbot/conf/*
+!certbot/conf/.gitkeep
+certbot/www/*
+!certbot/www/.gitkeep
+uptime-kuma/data/*
+!uptime-kuma/data/.gitkeep
+backups/postgres/*.sql.gz
+!backups/postgres/.gitkeep
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
