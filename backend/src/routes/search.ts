@@ -11,7 +11,7 @@ export const searchRouter = Router();
 const querySchema = z.object({
   q: z.string().trim().min(2, 'A busca precisa ter pelo menos 2 caracteres').max(120),
   category: z
-    .enum(['all', 'movies', 'tv', 'music', 'games', 'software', 'books'])
+    .enum(['all', 'movies', 'tv', 'music', 'games', 'software', 'books', 'xxx'])
     .default('all'),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });

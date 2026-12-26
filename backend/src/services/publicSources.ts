@@ -64,7 +64,24 @@ export function resetPublicCircuits(): void {
   }
 }
 
-async function fetchKnaben(query: string): Promise<TorrentResult[]> {
+async function fetchKnaben(
+  query: string,
+  category: SearchCategory,
+): Promise<TorrentResult[]> {
+  const isXxx = category === 'xxx';
+  const body: Record<string, unknown> = {
+    search_type: '100%',
+    search_field: 'title',
+    query,
+    size: 30,
+    order_by: 'seeders',
+    order_direction: 'desc',
+    hide_unsafe: !isXxx,
+  };
+  if (isXxx) {
+    body.categories = [5000000];
+  }
+
   const res = await fetch('https://api.knaben.org/v1', {
     method: 'POST',
     headers: {
@@ -72,15 +89,7 @@ async function fetchKnaben(query: string): Promise<TorrentResult[]> {
       Accept: 'application/json',
       'User-Agent': 'FlixSearch/1.0',
     },
-    body: JSON.stringify({
-      search_type: '100%',
-      search_field: 'title',
-      query,
-      size: 30,
-      order_by: 'seeders',
-      order_direction: 'desc',
-      hide_unsafe: true,
-    }),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(8_000),
   });
 
@@ -250,6 +259,7 @@ const APIBAY_CAT: Record<SearchCategory, string> = {
   games: '400',
   software: '300',
   books: '601',
+  xxx: '500',
 };
 
 async function fetchApiBay(query: string, category: SearchCategory): Promise<TorrentResult[]> {
@@ -336,7 +346,7 @@ export async function searchPublicSources(
   category: SearchCategory = 'all',
 ): Promise<{ results: TorrentResult[]; warnings: string[] }> {
   const runs = await Promise.all([
-    runWithCircuit('knaben', () => fetchKnaben(query)),
+    runWithCircuit('knaben', () => fetchKnaben(query, category)),
     runWithCircuit('torrentscsv', () => fetchTorrentsCsv(query)),
     runWithCircuit('yts', () => fetchYts(query, category)),
     runWithCircuit('apibay', () => fetchApiBay(query, category)),

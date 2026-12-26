@@ -8,6 +8,7 @@ const BITMAGNET_CONTENT_TYPE: Partial<Record<SearchCategory, string>> = {
   games: 'game',
   software: 'software',
   books: 'ebook',
+  xxx: 'xxx',
 };
 
 const SEARCH_QUERY = `

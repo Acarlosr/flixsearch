@@ -1,4 +1,12 @@
-export type SearchCategory = 'all' | 'movies' | 'tv' | 'music' | 'games' | 'software' | 'books';
+export type SearchCategory =
+  | 'all'
+  | 'movies'
+  | 'tv'
+  | 'music'
+  | 'games'
+  | 'software'
+  | 'books'
+  | 'xxx';
 
 export interface TorrentResult {
   id: string;

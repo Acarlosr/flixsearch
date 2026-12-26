@@ -9,6 +9,7 @@ const CATEGORY_MAP: Record<SearchCategory, number[]> = {
   games: [1000, 4050],
   software: [4000],
   books: [7000],
+  xxx: [6000],
 };
 
 interface ProwlarrSearchItem {

@@ -10,6 +10,7 @@ const CATEGORIES: Array<{ id: SearchCategory; label: string }> = [
   { id: 'games', label: 'Jogos' },
   { id: 'software', label: 'Software' },
   { id: 'books', label: 'Livros' },
+  { id: 'xxx', label: '18+ / XXX' },
 ];
 
 interface SearchBarProps {
