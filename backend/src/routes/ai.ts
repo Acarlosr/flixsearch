@@ -6,7 +6,7 @@ import { classifyTorrentsWithAI } from '../services/ai.js';
 export const aiRouter = Router();
 
 const classifyBodySchema = z.object({
-  provider: z.enum(['openrouter', 'gemini']).optional(),
+  provider: z.enum(['openrouter', 'gemini', '9router']).optional(),
   items: z
     .array(
       z.object({

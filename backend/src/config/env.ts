@@ -25,10 +25,18 @@ const envSchema = z.object({
     .transform((v) => v === 'true')
     .default('false'),
 
-  // AI providers
-  AI_PROVIDER: z.enum(['openrouter', 'gemini']).default('openrouter'),
+  // AI providers (com fallback automático)
+  AI_PROVIDER: z.enum(['openrouter', 'gemini', '9router']).default('openrouter'),
+  AI_FALLBACK_ORDER: z.string().default('9router,openrouter,gemini'),
+
+  OPENROUTER_API_URL: z.string().url().default('https://openrouter.ai/api/v1'),
   OPENROUTER_API_KEY: z.string().default(''),
-  OPENROUTER_MODEL: z.string().default('google/gemini-2.0-flash-001'),
+  OPENROUTER_MODEL: z.string().default('openrouter/free'),
+
+  NINEROUTER_API_URL: z.string().default(''),
+  NINEROUTER_API_KEY: z.string().default(''),
+  NINEROUTER_MODEL: z.string().default('ag/gemini-3-flash'),
+
   GEMINI_API_KEY: z.string().default(''),
   GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
 });

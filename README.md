@@ -231,8 +231,10 @@ ssh -L 9696:127.0.0.1:9696 usuario@IP_DO_VPS
 | `BACKUP_RETENTION_DAYS` | `14` | Dias de retenção dos backups `.sql.gz` |
 | `AUTH0_DOMAIN` / `AUDIENCE` | `""` | Tenant e Audience da API no Auth0 |
 | `AUTH0_DEV_BYPASS` | `false` | Libera acesso sem JWT quando `NODE_ENV !== production` |
-| `AI_PROVIDER` | `openrouter` | Provedor de IA: `openrouter` ou `gemini` |
-| `OPENROUTER_API_KEY` / `MODEL` | `google/gemini-2.0-flash-001` | Credencial e modelo do OpenRouter (aceita `openrouter/free`) |
+| `AI_PROVIDER` | `openrouter` | Provedor principal de IA: `9router`, `openrouter` ou `gemini` |
+| `AI_FALLBACK_ORDER` | `9router,openrouter,gemini` | Ordem de fallback automático caso o provedor principal falhe |
+| `NINEROUTER_API_URL` / `API_KEY` / `MODEL` | `ag/gemini-3-flash` | Endpoint (ex.: URL do Tunnel/Tailscale `/v1`), chave e modelo do 9Router |
+| `OPENROUTER_API_URL` / `API_KEY` / `MODEL` | `openrouter/free` | Endpoint (`https://openrouter.ai/api/v1`), chave e modelo do OpenRouter |
 | `GEMINI_API_KEY` / `MODEL` | `gemini-2.0-flash` | Credencial e modelo da Google Gemini API |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origens permitidas no CORS (separadas por vírgula) |
 | `VITE_API_URL` | `""` | URL base da API injetada no build do frontend (vazio = mesma origem) |

@@ -173,7 +173,9 @@ describe('FlixSearch API', () => {
     expect(badRes.status).toBe(400);
 
     vi.mocked(classifyTorrentsWithAI).mockResolvedValue({
-      provider: 'openrouter',
+      provider: '9router',
+      fallbackUsed: false,
+      attempts: [{ provider: '9router', ok: true }],
       items: [
         {
           id: 'prowlarr:1',
@@ -194,11 +196,12 @@ describe('FlixSearch API', () => {
     const okRes = await request(app)
       .post('/api/ai/classify')
       .send({
+        provider: '9router',
         items: [{ id: 'prowlarr:1', title: 'Dune.Part.Two.2024.2160p.WEB-DL.x265' }],
       });
 
     expect(okRes.status).toBe(200);
-    expect(okRes.body.provider).toBe('openrouter');
+    expect(okRes.body.provider).toBe('9router');
     expect(okRes.body.items[0].cleanTitle).toBe('Dune: Part Two');
   });
 
