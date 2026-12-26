@@ -11,6 +11,10 @@ const envSchema = z.object({
   PROWLARR_API_KEY: z.string().default(''),
 
   // bitmagnet
+  BITMAGNET_ENABLED: z
+    .string()
+    .transform((v) => v !== 'false')
+    .default('true'),
   BITMAGNET_URL: z.string().url().default('http://flixsearch-bitmagnet:3333'),
 
   // Auth0

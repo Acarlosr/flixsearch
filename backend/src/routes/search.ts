@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { searchProwlarr } from '../services/prowlarr.js';
 import { searchBitmagnet } from '../services/bitmagnet.js';
 import type { TorrentResult } from '../types/torrent.js';
@@ -49,7 +50,9 @@ searchRouter.get('/', async (req, res, next) => {
 
     const [prowlarrRes, bitmagnetRes] = await Promise.allSettled([
       searchProwlarr(q, category, limit),
-      searchBitmagnet(q, category, Math.min(limit, 30)),
+      env.BITMAGNET_ENABLED
+        ? searchBitmagnet(q, category, Math.min(limit, 30))
+        : Promise.resolve([]),
     ]);
 
     const warnings: string[] = [];

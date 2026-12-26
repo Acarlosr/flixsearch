@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { env } from '../config/env.js';
 import { getProwlarrIndexers } from '../services/prowlarr.js';
 import { getBitmagnetStatus } from '../services/bitmagnet.js';
 import type { IndexerInfo } from '../types/torrent.js';
@@ -9,7 +10,7 @@ indexersRouter.get('/', async (_req, res, next) => {
   try {
     const [prowlarrRes, bitmagnetRes] = await Promise.allSettled([
       getProwlarrIndexers(),
-      getBitmagnetStatus(),
+      env.BITMAGNET_ENABLED ? getBitmagnetStatus() : Promise.resolve(null),
     ]);
 
     const indexers: IndexerInfo[] = [];
@@ -21,7 +22,7 @@ indexersRouter.get('/', async (_req, res, next) => {
       warnings.push(`Prowlarr: ${prowlarrRes.reason?.message ?? 'indisponível'}`);
     }
 
-    if (bitmagnetRes.status === 'fulfilled') {
+    if (bitmagnetRes.status === 'fulfilled' && bitmagnetRes.value) {
       indexers.push(bitmagnetRes.value);
     }
 
