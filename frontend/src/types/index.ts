@@ -63,3 +63,40 @@ export interface ClassifyResponse {
   provider: string;
   items: ClassifiedTorrent[];
 }
+
+export interface TmdbMediaDetails {
+  id: number;
+  mediaType: 'movie' | 'tv';
+  title: string;
+  originalTitle: string;
+  year: string | null;
+  rating: number | null;
+  runtimeMinutes: number | null;
+  genres: string[];
+  overview: string;
+  posterUrl: string | null;
+  backdropUrl: string | null;
+  cast: string[];
+  imdbId: string | null;
+  tmdbUrl: string;
+}
+
+export interface SubtitleItem {
+  id: string;
+  fileId: number | null;
+  fileName: string;
+  language: string;
+  release: string;
+  downloadCount: number;
+  hearingImpaired: boolean;
+  fps: number | null;
+  url: string | null;
+}
+
+export interface SubtitleSearchResponse {
+  configured: boolean;
+  query: string;
+  language: string;
+  items: SubtitleItem[];
+  externalLinks: Array<{ label: string; url: string }>;
+}

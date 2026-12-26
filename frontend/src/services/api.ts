@@ -4,6 +4,8 @@ import type {
   IndexersResponse,
   SearchCategory,
   SearchResponse,
+  SubtitleSearchResponse,
+  TmdbMediaDetails,
   TorrentResult,
 } from '../types';
 
@@ -71,6 +73,44 @@ export function classifyResults(
     {
       method: 'POST',
       body: JSON.stringify(payload),
+    },
+    token,
+  );
+}
+
+export async function fetchTmdbMedia(
+  query: string,
+  token?: string | null,
+): Promise<TmdbMediaDetails | null> {
+  const params = new URLSearchParams({ q: query });
+  const res = await apiFetch<{ media: TmdbMediaDetails | null }>(
+    `/api/tmdb?${params.toString()}`,
+    {},
+    token,
+  );
+  return res.media;
+}
+
+export function searchSubtitles(
+  query: string,
+  imdbId?: string | null,
+  lang = 'pt-br',
+  token?: string | null,
+): Promise<SubtitleSearchResponse> {
+  const params = new URLSearchParams({ q: query, lang });
+  if (imdbId) params.set('imdbId', imdbId);
+  return apiFetch<SubtitleSearchResponse>(`/api/subtitles?${params.toString()}`, {}, token);
+}
+
+export function requestSubtitleDownload(
+  fileId: number,
+  token?: string | null,
+): Promise<{ link: string; fileName: string; remaining: number | null }> {
+  return apiFetch<{ link: string; fileName: string; remaining: number | null }>(
+    '/api/subtitles/download',
+    {
+      method: 'POST',
+      body: JSON.stringify({ fileId }),
     },
     token,
   );

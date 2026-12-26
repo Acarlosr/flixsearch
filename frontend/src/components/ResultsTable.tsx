@@ -8,12 +8,14 @@ import {
   Download,
   Magnet,
   Sparkles,
+  Subtitles,
 } from 'lucide-react';
 import type { ClassifiedTorrent, TorrentResult } from '../types';
 
 interface ResultsTableProps {
   results: TorrentResult[];
   classifiedMap: Record<string, ClassifiedTorrent>;
+  onSearchSubtitles: (title: string) => void;
 }
 
 function formatBytes(bytes: number): string {
@@ -34,7 +36,11 @@ function formatDate(dateStr: string | null): string | null {
   });
 }
 
-export function ResultsTable({ results, classifiedMap }: ResultsTableProps) {
+export function ResultsTable({
+  results,
+  classifiedMap,
+  onSearchSubtitles,
+}: ResultsTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopyMagnet = async (id: string, magnetUrl: string) => {
@@ -191,6 +197,14 @@ export function ResultsTable({ results, classifiedMap }: ResultsTableProps) {
                           <Download className="h-3.5 w-3.5" />
                         </a>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => onSearchSubtitles(ai?.cleanTitle || item.title)}
+                        className="inline-flex items-center rounded-lg border border-slate-700/80 bg-slate-800/80 p-1.5 text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300"
+                        title="Buscar legendas"
+                      >
+                        <Subtitles className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </td>
                 </tr>

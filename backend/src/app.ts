@@ -10,6 +10,8 @@ import { meRouter } from './routes/me.js';
 import { searchRouter } from './routes/search.js';
 import { indexersRouter } from './routes/indexers.js';
 import { aiRouter } from './routes/ai.js';
+import { tmdbRouter } from './routes/tmdb.js';
+import { subtitlesRouter } from './routes/subtitles.js';
 
 export function createApp() {
   const app = express();
@@ -33,6 +35,8 @@ export function createApp() {
   app.use('/api/search', searchRouter);
   app.use('/api/indexers', indexersRouter);
   app.use('/api/ai', aiRouter);
+  app.use('/api/tmdb', tmdbRouter);
+  app.use('/api/subtitles', subtitlesRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Rota não encontrada' });

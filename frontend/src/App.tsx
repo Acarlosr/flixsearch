@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { BRANDING, isAuth0Enabled } from './config/branding';
-import { classifyResults, fetchIndexers, searchTorrents } from './services/api';
+import {
+  classifyResults,
+  fetchIndexers,
+  fetchTmdbMedia,
+  requestSubtitleDownload,
+  searchSubtitles,
+  searchTorrents,
+} from './services/api';
 import { Header } from './components/Header';
 import { SearchBar } from './components/SearchBar';
+import { TmdbCard } from './components/TmdbCard';
 import { ResultsTable } from './components/ResultsTable';
 import {
   ResultsToolbar,
@@ -12,14 +20,18 @@ import {
   type SourceFilter,
 } from './components/ResultsToolbar';
 import { IndexersPanel } from './components/IndexersPanel';
+import { SubtitlesModal } from './components/SubtitlesModal';
 import type {
   ClassifiedTorrent,
   IndexerInfo,
   SearchCategory,
+  SubtitleSearchResponse,
+  TmdbMediaDetails,
   TorrentResult,
 } from './types';
 
 const HISTORY_KEY = 'flixsearch_recent_searches';
+const PTBR_REGEX = /\b(dublado|dual|pt-?br|portugu[eê]s|nacional|legendado|bludv|comando|vacatorrent|starck)\b/i;
 
 function loadRecentSearches(): string[] {
   try {
@@ -69,10 +81,15 @@ function FlixSearchShell({
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [results, setResults] = useState<TorrentResult[]>([]);
+  const [tmdbMedia, setTmdbMedia] = useState<TmdbMediaDetails | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
 
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const [indexerFilter, setIndexerFilter] = useState<string>('all');
+  const [onlyPtBr, setOnlyPtBr] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('seeders');
+  const [pageSize, setPageSize] = useState(20);
+  const [page, setPage] = useState(1);
   const [textFilter, setTextFilter] = useState('');
   const [hideFakes, setHideFakes] = useState(false);
 
@@ -84,6 +101,14 @@ function FlixSearchShell({
   const [indexersError, setIndexersError] = useState<string | null>(null);
   const [indexers, setIndexers] = useState<IndexerInfo[]>([]);
 
+  const [subModalOpen, setSubModalOpen] = useState(false);
+  const [subTitle, setSubTitle] = useState('');
+  const [subImdbId, setSubImdbId] = useState<string | null>(null);
+  const [subLang, setSubLang] = useState('pt-br');
+  const [subLoading, setSubLoading] = useState(false);
+  const [subError, setSubError] = useState<string | null>(null);
+  const [subData, setSubData] = useState<SubtitleSearchResponse | null>(null);
+
   const handleSearch = async (overrideQuery?: string) => {
     const term = (overrideQuery ?? query).trim();
     if (term.length < 2) return;
@@ -93,15 +118,31 @@ function FlixSearchShell({
     setWarnings([]);
     setClassifiedMap({});
     setTextFilter('');
+    setIndexerFilter('all');
     setHideFakes(false);
+    setPage(1);
     setHasSearched(true);
     setRecentSearches((curr) => saveRecentSearch(term, curr));
 
     try {
       const token = await getToken();
-      const data = await searchTorrents(term, category, token);
-      setResults(data.results);
-      setWarnings(data.warnings);
+      const [searchRes, tmdbRes] = await Promise.allSettled([
+        searchTorrents(term, category, token),
+        fetchTmdbMedia(term, token),
+      ]);
+
+      if (searchRes.status === 'fulfilled') {
+        setResults(searchRes.value.results);
+        setWarnings(searchRes.value.warnings);
+      } else {
+        throw searchRes.reason;
+      }
+
+      if (tmdbRes.status === 'fulfilled') {
+        setTmdbMedia(tmdbRes.value);
+      } else {
+        setTmdbMedia(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao realizar a busca.');
       setResults([]);
@@ -157,14 +198,71 @@ function FlixSearchShell({
     }
   };
 
+  const runSubtitleSearch = async (term: string, imdbId: string | null, lang: string) => {
+    setSubLoading(true);
+    setSubError(null);
+
+    try {
+      const token = await getToken();
+      const data = await searchSubtitles(term, imdbId, lang, token);
+      setSubData(data);
+    } catch (err) {
+      setSubError(err instanceof Error ? err.message : 'Erro ao buscar legendas.');
+    } finally {
+      setSubLoading(false);
+    }
+  };
+
+  const handleOpenSubtitles = (term: string, imdbId?: string | null) => {
+    const resolvedImdb = imdbId ?? tmdbMedia?.imdbId ?? null;
+    setSubTitle(term);
+    setSubImdbId(resolvedImdb);
+    setSubModalOpen(true);
+    void runSubtitleSearch(term, resolvedImdb, subLang);
+  };
+
+  const handleSubtitleLangChange = (nextLang: string) => {
+    setSubLang(nextLang);
+    void runSubtitleSearch(subTitle, subImdbId, nextLang);
+  };
+
+  const handleSubtitleDownload = async (fileId: number) => {
+    try {
+      const token = await getToken();
+      const res = await requestSubtitleDownload(fileId, token);
+      window.open(res.link, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setSubError(err instanceof Error ? err.message : 'Não foi possível baixar a legenda.');
+    }
+  };
+
+  const indexerCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of results) {
+      map.set(r.indexer, (map.get(r.indexer) ?? 0) + 1);
+    }
+    return [...map.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [results]);
+
   const visibleResults = useMemo(() => {
     const filterLower = textFilter.trim().toLowerCase();
 
     const filtered = results.filter((item) => {
       if (sourceFilter !== 'all' && item.source !== sourceFilter) return false;
+      if (indexerFilter !== 'all' && item.indexer !== indexerFilter) return false;
 
       const ai = classifiedMap[item.id];
       if (hideFakes && ai?.isLikelyFake) return false;
+
+      if (onlyPtBr) {
+        const isPt =
+          PTBR_REGEX.test(item.title) ||
+          PTBR_REGEX.test(item.indexer) ||
+          ai?.language?.toLowerCase().includes('pt');
+        if (!isPt) return false;
+      }
 
       if (filterLower) {
         const haystack = [
@@ -200,7 +298,11 @@ function FlixSearchShell({
           return b.seeders - a.seeders;
       }
     });
-  }, [results, sourceFilter, textFilter, hideFakes, sortBy, classifiedMap]);
+  }, [results, sourceFilter, indexerFilter, onlyPtBr, textFilter, hideFakes, sortBy, classifiedMap]);
+
+  const totalPages = Math.max(1, Math.ceil(visibleResults.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedResults = visibleResults.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -262,36 +364,95 @@ function FlixSearchShell({
               </div>
             )}
 
+            {tmdbMedia && (
+              <TmdbCard media={tmdbMedia} onSearchSubtitles={handleOpenSubtitles} />
+            )}
+
             {results.length > 0 && (
               <ResultsToolbar
                 totalCount={results.length}
                 visibleCount={visibleResults.length}
                 sourceFilter={sourceFilter}
+                indexerFilter={indexerFilter}
+                indexerCounts={indexerCounts}
+                onlyPtBr={onlyPtBr}
                 sortBy={sortBy}
+                pageSize={pageSize}
                 textFilter={textFilter}
                 hideFakes={hideFakes}
                 hasAiClassification={Object.keys(classifiedMap).length > 0}
                 classifying={classifying}
-                onSourceFilterChange={setSourceFilter}
+                onSourceFilterChange={(s) => {
+                  setSourceFilter(s);
+                  setPage(1);
+                }}
+                onIndexerFilterChange={(idx) => {
+                  setIndexerFilter(idx);
+                  setPage(1);
+                }}
+                onOnlyPtBrChange={(v) => {
+                  setOnlyPtBr(v);
+                  setPage(1);
+                }}
                 onSortByChange={setSortBy}
-                onTextFilterChange={setTextFilter}
-                onHideFakesChange={setHideFakes}
+                onPageSizeChange={(size) => {
+                  setPageSize(size);
+                  setPage(1);
+                }}
+                onTextFilterChange={(v) => {
+                  setTextFilter(v);
+                  setPage(1);
+                }}
+                onHideFakesChange={(v) => {
+                  setHideFakes(v);
+                  setPage(1);
+                }}
                 onClassifyWithAI={handleClassifyWithAI}
               />
             )}
 
-            <ResultsTable results={visibleResults} classifiedMap={classifiedMap} />
+            <ResultsTable
+              results={paginatedResults}
+              classifiedMap={classifiedMap}
+              onSearchSubtitles={(title) => handleOpenSubtitles(title)}
+            />
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-3 pt-1 text-xs text-slate-400">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-slate-200 transition hover:border-emerald-500/50 disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Anterior
+                </button>
+                <span>
+                  Página <strong className="text-white">{safePage}</strong> de {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-slate-200 transition hover:border-emerald-500/50 disabled:opacity-40"
+                >
+                  Próxima
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
 
             {hasSearched && !loading && !error && visibleResults.length === 0 && (
               <div className="rounded-2xl border border-slate-800 bg-slate-900/40 py-14 text-center text-sm text-slate-400">
-                {results.length > 0
-                  ? 'Nenhum resultado corresponde aos filtros aplicados.'
-                  : (
-                    <>
-                      Nenhum torrent encontrado para{' '}
-                      <strong className="text-slate-200">"{query}"</strong>.
-                    </>
-                  )}
+                {results.length > 0 ? (
+                  'Nenhum resultado corresponde aos filtros aplicados.'
+                ) : (
+                  <>
+                    Nenhum torrent encontrado para{' '}
+                    <strong className="text-slate-200">"{query}"</strong>.
+                  </>
+                )}
               </div>
             )}
           </>
@@ -304,6 +465,18 @@ function FlixSearchShell({
         error={indexersError}
         indexers={indexers}
         onClose={() => setIndexersOpen(false)}
+      />
+
+      <SubtitlesModal
+        open={subModalOpen}
+        title={subTitle}
+        lang={subLang}
+        loading={subLoading}
+        error={subError}
+        data={subData}
+        onChangeLang={handleSubtitleLangChange}
+        onDownload={handleSubtitleDownload}
+        onClose={() => setSubModalOpen(false)}
       />
     </div>
   );

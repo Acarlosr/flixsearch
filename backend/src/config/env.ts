@@ -39,6 +39,12 @@ const envSchema = z.object({
 
   GEMINI_API_KEY: z.string().default(''),
   GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
+
+  // TMDB (metadados de filmes/séries em pt-BR)
+  TMDB_API_KEY: z.string().default(''),
+
+  // OpenSubtitles REST API v1 (download de legendas)
+  OPENSUBTITLES_API_KEY: z.string().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
