@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { env } from '../config/env.js';
 import { getProwlarrIndexers } from '../services/prowlarr.js';
 import { getBitmagnetStatus } from '../services/bitmagnet.js';
+import { getPublicSourcesStatus } from '../services/publicSources.js';
 import type { IndexerInfo } from '../types/torrent.js';
 
 export const indexersRouter = Router();
@@ -24,6 +25,10 @@ indexersRouter.get('/', async (_req, res, next) => {
 
     if (bitmagnetRes.status === 'fulfilled' && bitmagnetRes.value) {
       indexers.push(bitmagnetRes.value);
+    }
+
+    if (env.PUBLIC_SOURCES_ENABLED) {
+      indexers.push(...getPublicSourcesStatus());
     }
 
     res.json({

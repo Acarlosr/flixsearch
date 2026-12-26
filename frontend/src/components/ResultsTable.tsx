@@ -8,6 +8,7 @@ import {
   Download,
   Magnet,
   Sparkles,
+  Star,
   Subtitles,
 } from 'lucide-react';
 import type { ClassifiedTorrent, TorrentResult } from '../types';
@@ -15,6 +16,8 @@ import type { ClassifiedTorrent, TorrentResult } from '../types';
 interface ResultsTableProps {
   results: TorrentResult[];
   classifiedMap: Record<string, ClassifiedTorrent>;
+  favoriteIds: Set<string>;
+  onToggleFavorite: (item: TorrentResult) => void;
   onSearchSubtitles: (title: string) => void;
 }
 
@@ -39,6 +42,8 @@ function formatDate(dateStr: string | null): string | null {
 export function ResultsTable({
   results,
   classifiedMap,
+  favoriteIds,
+  onToggleFavorite,
   onSearchSubtitles,
 }: ResultsTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -129,7 +134,9 @@ export function ResultsTable({
                         className={`inline-flex w-fit rounded-md px-2 py-0.5 text-xs font-medium ${
                           item.source === 'prowlarr'
                             ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-violet-500/15 text-violet-300'
+                            : item.source === 'public'
+                              ? 'bg-sky-500/15 text-sky-300'
+                              : 'bg-violet-500/15 text-violet-300'
                         }`}
                       >
                         {item.indexer}
@@ -204,6 +211,26 @@ export function ResultsTable({
                         title="Buscar legendas"
                       >
                         <Subtitles className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(item)}
+                        className={`inline-flex items-center rounded-lg border p-1.5 transition ${
+                          favoriteIds.has(item.id)
+                            ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
+                            : 'border-slate-700/80 bg-slate-800/80 text-slate-400 hover:border-amber-500/50 hover:text-amber-300'
+                        }`}
+                        title={
+                          favoriteIds.has(item.id)
+                            ? 'Remover dos favoritos'
+                            : 'Salvar nos favoritos'
+                        }
+                      >
+                        <Star
+                          className={`h-3.5 w-3.5 ${
+                            favoriteIds.has(item.id) ? 'fill-amber-400 text-amber-400' : ''
+                          }`}
+                        />
                       </button>
                     </div>
                   </td>

@@ -1,4 +1,4 @@
-export type TorrentSource = 'prowlarr' | 'bitmagnet';
+export type TorrentSource = 'prowlarr' | 'bitmagnet' | 'public';
 
 export type SearchCategory = 'all' | 'movies' | 'tv' | 'music' | 'games' | 'software' | 'books';
 

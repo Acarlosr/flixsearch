@@ -21,6 +21,7 @@ import {
 } from './components/ResultsToolbar';
 import { IndexersPanel } from './components/IndexersPanel';
 import { SubtitlesModal } from './components/SubtitlesModal';
+import { FavoritesModal } from './components/FavoritesModal';
 import type {
   ClassifiedTorrent,
   IndexerInfo,
@@ -31,7 +32,19 @@ import type {
 } from './types';
 
 const HISTORY_KEY = 'flixsearch_recent_searches';
+const FAVORITES_KEY = 'flixsearch_favorites';
 const PTBR_REGEX = /\b(dublado|dual|pt-?br|portugu[eê]s|nacional|legendado|bludv|comando|vacatorrent|starck)\b/i;
+
+function loadFavorites(): TorrentResult[] {
+  try {
+    const raw = localStorage.getItem(FAVORITES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function loadRecentSearches(): string[] {
   try {
@@ -108,6 +121,24 @@ function FlixSearchShell({
   const [subLoading, setSubLoading] = useState(false);
   const [subError, setSubError] = useState<string | null>(null);
   const [subData, setSubData] = useState<SubtitleSearchResponse | null>(null);
+
+  const [favorites, setFavorites] = useState<TorrentResult[]>(loadFavorites);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+
+  const favoriteIds = useMemo(() => new Set(favorites.map((f) => f.id)), [favorites]);
+
+  const handleToggleFavorite = (item: TorrentResult) => {
+    setFavorites((curr) => {
+      const exists = curr.some((f) => f.id === item.id);
+      const next = exists ? curr.filter((f) => f.id !== item.id) : [item, ...curr];
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const handleSearch = async (overrideQuery?: string) => {
     const term = (overrideQuery ?? query).trim();
@@ -311,9 +342,11 @@ function FlixSearchShell({
         isAuthenticated={isAuthenticated}
         userName={userName}
         userPicture={userPicture}
+        favoritesCount={favorites.length}
         onLogin={onLogin}
         onLogout={onLogout}
         onOpenIndexers={handleOpenIndexers}
+        onOpenFavorites={() => setFavoritesOpen(true)}
       />
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -414,6 +447,8 @@ function FlixSearchShell({
             <ResultsTable
               results={paginatedResults}
               classifiedMap={classifiedMap}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
               onSearchSubtitles={(title) => handleOpenSubtitles(title)}
             />
 
@@ -477,6 +512,14 @@ function FlixSearchShell({
         onChangeLang={handleSubtitleLangChange}
         onDownload={handleSubtitleDownload}
         onClose={() => setSubModalOpen(false)}
+      />
+
+      <FavoritesModal
+        open={favoritesOpen}
+        favorites={favorites}
+        onRemove={handleToggleFavorite}
+        onSearchSubtitles={(title) => handleOpenSubtitles(title)}
+        onClose={() => setFavoritesOpen(false)}
       />
     </div>
   );

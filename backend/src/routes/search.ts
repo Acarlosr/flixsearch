@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from '../config/env.js';
 import { searchProwlarr } from '../services/prowlarr.js';
 import { searchBitmagnet } from '../services/bitmagnet.js';
+import { searchPublicSources } from '../services/publicSources.js';
 import type { TorrentResult } from '../types/torrent.js';
 
 export const searchRouter = Router();
@@ -48,11 +49,14 @@ searchRouter.get('/', async (req, res, next) => {
 
     const { q, category, limit } = parsed.data;
 
-    const [prowlarrRes, bitmagnetRes] = await Promise.allSettled([
+    const [prowlarrRes, bitmagnetRes, publicRes] = await Promise.allSettled([
       searchProwlarr(q, category, limit),
       env.BITMAGNET_ENABLED
         ? searchBitmagnet(q, category, Math.min(limit, 30))
         : Promise.resolve([]),
+      env.PUBLIC_SOURCES_ENABLED
+        ? searchPublicSources(q, category)
+        : Promise.resolve({ results: [], warnings: [] }),
     ]);
 
     const warnings: string[] = [];
@@ -70,6 +74,13 @@ searchRouter.get('/', async (req, res, next) => {
       warnings.push(`bitmagnet indisponível: ${bitmagnetRes.reason?.message ?? 'erro desconhecido'}`);
     }
 
+    let publicCount = 0;
+    if (publicRes.status === 'fulfilled') {
+      publicCount = publicRes.value.results.length;
+      combined.push(...publicRes.value.results);
+      warnings.push(...publicRes.value.warnings);
+    }
+
     const results = deduplicateAndSort(combined).slice(0, limit);
 
     res.json({
@@ -79,6 +90,7 @@ searchRouter.get('/', async (req, res, next) => {
       sources: {
         prowlarr: prowlarrRes.status === 'fulfilled' ? prowlarrRes.value.length : 0,
         bitmagnet: bitmagnetRes.status === 'fulfilled' ? bitmagnetRes.value.length : 0,
+        public: publicCount,
       },
       warnings,
       results,

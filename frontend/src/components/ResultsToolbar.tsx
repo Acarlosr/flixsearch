@@ -1,7 +1,7 @@
 import { ArrowDownWideNarrow, Filter, Loader2, Sparkles } from 'lucide-react';
 
 export type SortOption = 'seeders' | 'size_desc' | 'size_asc' | 'date';
-export type SourceFilter = 'all' | 'prowlarr' | 'bitmagnet';
+export type SourceFilter = 'all' | 'prowlarr' | 'public' | 'bitmagnet';
 
 interface ResultsToolbarProps {
   totalCount: number;
@@ -58,7 +58,7 @@ export function ResultsToolbar({
           </span>
 
           <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950/70 p-0.5 text-xs">
-            {(['all', 'prowlarr', 'bitmagnet'] as const).map((src) => (
+            {(['all', 'prowlarr', 'public', 'bitmagnet'] as const).map((src) => (
               <button
                 key={src}
                 type="button"
@@ -69,7 +69,13 @@ export function ResultsToolbar({
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                {src === 'all' ? 'Todas' : src === 'prowlarr' ? 'Prowlarr' : 'bitmagnet'}
+                {src === 'all'
+                  ? 'Todas'
+                  : src === 'prowlarr'
+                    ? 'Prowlarr'
+                    : src === 'public'
+                      ? 'Públicas'
+                      : 'bitmagnet'}
               </button>
             ))}
           </div>

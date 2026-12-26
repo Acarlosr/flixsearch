@@ -16,6 +16,11 @@ vi.mock('../services/bitmagnet.js', () => ({
   getBitmagnetStatus: vi.fn(),
 }));
 
+vi.mock('../services/publicSources.js', () => ({
+  searchPublicSources: vi.fn().mockResolvedValue({ results: [], warnings: [] }),
+  getPublicSourcesStatus: vi.fn().mockReturnValue([]),
+}));
+
 vi.mock('../services/ai.js', () => ({
   classifyTorrentsWithAI: vi.fn(),
 }));

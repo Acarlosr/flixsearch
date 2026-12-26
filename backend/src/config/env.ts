@@ -10,6 +10,12 @@ const envSchema = z.object({
   PROWLARR_URL: z.string().url().default('http://flixsearch-prowlarr:9696'),
   PROWLARR_API_KEY: z.string().default(''),
 
+  // Fontes públicas JSON nativas (Knaben, Torrents.csv, YTS, APIBay)
+  PUBLIC_SOURCES_ENABLED: z
+    .string()
+    .transform((v) => v !== 'false')
+    .default('true'),
+
   // bitmagnet
   BITMAGNET_ENABLED: z
     .string()

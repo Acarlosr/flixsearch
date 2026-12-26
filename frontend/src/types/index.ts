@@ -3,7 +3,7 @@ export type SearchCategory = 'all' | 'movies' | 'tv' | 'music' | 'games' | 'soft
 export interface TorrentResult {
   id: string;
   title: string;
-  source: 'prowlarr' | 'bitmagnet';
+  source: 'prowlarr' | 'bitmagnet' | 'public';
   indexer: string;
   size: number;
   seeders: number;
@@ -31,7 +31,7 @@ export interface SearchResponse {
 export interface IndexerInfo {
   id: string;
   name: string;
-  source: 'prowlarr' | 'bitmagnet';
+  source: 'prowlarr' | 'bitmagnet' | 'public';
   protocol: string;
   enabled: boolean;
   privacy: string;
