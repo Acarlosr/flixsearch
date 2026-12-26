@@ -183,6 +183,24 @@ function FlixSearchShell({
     }
   };
 
+  const handleResetHome = () => {
+    setQuery('');
+    setCategory('all');
+    setResults([]);
+    setTmdbMedia(null);
+    setClassifiedMap({});
+    setError(null);
+    setWarnings([]);
+    setSourceFilter('all');
+    setIndexerFilter('all');
+    setOnlyPtBr(false);
+    setTextFilter('');
+    setHideFakes(false);
+    setPage(1);
+    setHasSearched(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleClearHistory = () => {
     setRecentSearches([]);
     try {
@@ -348,6 +366,7 @@ function FlixSearchShell({
         onLogout={onLogout}
         onOpenIndexers={handleOpenIndexers}
         onOpenFavorites={() => setFavoritesOpen(true)}
+        onResetHome={handleResetHome}
       />
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">

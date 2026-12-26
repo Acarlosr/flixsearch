@@ -11,6 +11,7 @@ interface HeaderProps {
   onLogout: () => void;
   onOpenIndexers: () => void;
   onOpenFavorites: () => void;
+  onResetHome: () => void;
 }
 
 export function Header({
@@ -23,23 +24,29 @@ export function Header({
   onLogout,
   onOpenIndexers,
   onOpenFavorites,
+  onResetHome,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-        <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onResetHome}
+          className="group flex cursor-pointer items-center gap-3 text-left transition hover:opacity-90"
+          title="Voltar para a página inicial"
+        >
           <img
             src={BRANDING.logo}
             alt={BRANDING.name}
-            className="h-9 w-9 rounded-xl shadow-md shadow-emerald-950/60"
+            className="h-9 w-9 rounded-xl shadow-md shadow-emerald-950/60 transition group-hover:scale-105"
           />
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-white">
+            <h1 className="text-lg font-semibold tracking-tight text-white transition group-hover:text-emerald-300">
               {BRANDING.name}
             </h1>
             <p className="text-xs text-slate-400">{BRANDING.tagline}</p>
           </div>
-        </div>
+        </button>
 
         <div className="flex items-center gap-2.5">
           <button
