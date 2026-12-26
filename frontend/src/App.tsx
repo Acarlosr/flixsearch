@@ -95,6 +95,7 @@ function FlixSearchShell({
   const [warnings, setWarnings] = useState<string[]>([]);
   const [results, setResults] = useState<TorrentResult[]>([]);
   const [tmdbMedia, setTmdbMedia] = useState<TmdbMediaDetails | null>(null);
+  const [showImdbSummary, setShowImdbSummary] = useState(true);
   const [hasSearched, setHasSearched] = useState(false);
 
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
@@ -159,7 +160,7 @@ function FlixSearchShell({
       const token = await getToken();
       const [searchRes, tmdbRes] = await Promise.allSettled([
         searchTorrents(term, category, token),
-        fetchTmdbMedia(term, token),
+        showImdbSummary ? fetchTmdbMedia(term, token) : Promise.resolve(null),
       ]);
 
       if (searchRes.status === 'fulfilled') {
@@ -375,9 +376,11 @@ function FlixSearchShell({
               query={query}
               category={category}
               loading={loading}
+              showImdbSummary={showImdbSummary}
               recentSearches={recentSearches}
               onQueryChange={setQuery}
               onCategoryChange={setCategory}
+              onToggleImdbSummary={setShowImdbSummary}
               onSubmit={handleSearch}
               onClearHistory={handleClearHistory}
             />
@@ -397,7 +400,7 @@ function FlixSearchShell({
               </div>
             )}
 
-            {tmdbMedia && (
+            {showImdbSummary && tmdbMedia && (
               <TmdbCard media={tmdbMedia} onSearchSubtitles={handleOpenSubtitles} />
             )}
 

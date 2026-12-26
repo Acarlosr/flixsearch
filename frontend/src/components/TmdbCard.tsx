@@ -43,15 +43,28 @@ export function TmdbCard({ media, onSearchSubtitles }: TmdbCardProps) {
                   <Subtitles className="h-3.5 w-3.5" />
                   Legendas PT-BR
                 </button>
-                <a
-                  href={media.tmdbUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-emerald-500/50 hover:text-white"
-                >
-                  TMDB
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                {media.imdbUrl && (
+                  <a
+                    href={media.imdbUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25"
+                  >
+                    IMDb
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+                {media.tmdbUrl && (
+                  <a
+                    href={media.tmdbUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-emerald-500/50 hover:text-white"
+                  >
+                    TMDB
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
               </div>
             </div>
 

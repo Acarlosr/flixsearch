@@ -65,7 +65,8 @@ export interface ClassifyResponse {
 }
 
 export interface TmdbMediaDetails {
-  id: number;
+  id: number | string;
+  source?: 'tmdb' | 'imdb';
   mediaType: 'movie' | 'tv';
   title: string;
   originalTitle: string;
@@ -78,7 +79,8 @@ export interface TmdbMediaDetails {
   backdropUrl: string | null;
   cast: string[];
   imdbId: string | null;
-  tmdbUrl: string;
+  imdbUrl?: string | null;
+  tmdbUrl: string | null;
 }
 
 export interface SubtitleItem {

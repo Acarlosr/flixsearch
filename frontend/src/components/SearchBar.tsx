@@ -16,9 +16,11 @@ interface SearchBarProps {
   query: string;
   category: SearchCategory;
   loading: boolean;
+  showImdbSummary: boolean;
   recentSearches: string[];
   onQueryChange: (value: string) => void;
   onCategoryChange: (cat: SearchCategory) => void;
+  onToggleImdbSummary: (value: boolean) => void;
   onSubmit: (overrideQuery?: string) => void;
   onClearHistory: () => void;
 }
@@ -27,9 +29,11 @@ export function SearchBar({
   query,
   category,
   loading,
+  showImdbSummary,
   recentSearches,
   onQueryChange,
   onCategoryChange,
+  onToggleImdbSummary,
   onSubmit,
   onClearHistory,
 }: SearchBarProps) {
@@ -67,24 +71,36 @@ export function SearchBar({
         </button>
       </form>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {CATEGORIES.map((cat) => {
-          const active = category === cat.id;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => onCategoryChange(cat.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                active
-                  ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/30'
-                  : 'border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'
-              }`}
-            >
-              {cat.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {CATEGORIES.map((cat) => {
+            const active = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => onCategoryChange(cat.id)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                  active
+                    ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/30'
+                    : 'border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 transition hover:border-amber-500/40">
+          <input
+            type="checkbox"
+            checked={showImdbSummary}
+            onChange={(e) => onToggleImdbSummary(e.target.checked)}
+            className="rounded border-slate-700 bg-slate-950 text-amber-400 focus:ring-amber-400"
+          />
+          <span>Resumo IMDb</span>
+        </label>
       </div>
 
       {recentSearches.length > 0 && (
